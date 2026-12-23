@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
+import PracticeKit from "@/components/PracticeKit";
 import SetupTabs from "@/components/SetupTabs";
 import AgentCard from "@/components/AgentCard";
 import { getAgent, getAllAgents } from "@/lib/agents";
@@ -45,7 +46,7 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
         <p className="mt-4 max-w-3xl text-slate-200">{agent.description}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <CopyButton text={agent.systemPrompt} label="Copy prompt" />
-          <Link href={`/chat/${agent.slug}`} className="btn-ghost">Chat now (free account)</Link>
+
           <a href={`/api/agents/${agent.slug}/md`} download={`${agent.slug}.md`} className="btn-ghost">Download .md</a>
           <a href={`/api/agents/${agent.slug}/json`} download={`${agent.slug}.json`} className="btn-ghost">Download .json</a>
         </div>
@@ -54,7 +55,7 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
 
       {under13 && (
         <aside className="mt-6 rounded-xl border border-gold-400/40 bg-gold-400/5 p-4 text-sm text-slate-100" aria-label="Adult supervision note">
-          <strong className="text-gold-300">For young learners:</strong> a parent or teacher should set this up and stay nearby. Accounts on this site are for adults or teens 13+; an adult can sign in and chat alongside a child.
+          <strong className="text-gold-300">For young learners:</strong> a parent or teacher should choose the tool, review its age and privacy rules, and guide the activity. Do not enter a child&apos;s personal details.
         </aside>
       )}
 
@@ -70,6 +71,8 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
           </ul>
         </div>
       </section>
+
+      <PracticeKit name={agent.name} slug={agent.slug} goals={agent.learningGoals} starters={agent.starterPrompts} />
 
       <section className="mt-10" aria-labelledby="sys">
         <div className="flex flex-wrap items-center justify-between gap-3">

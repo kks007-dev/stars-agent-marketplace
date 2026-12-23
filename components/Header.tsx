@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AuthButtons from "./AuthButtons";
-import { HAS_CLERK } from "@/lib/site";
+import { HAS_CLERK, STARS_PORTAL_URL } from "@/lib/site";
 
 const NAV = [
   { href: "/agents", label: "Browse agents" },
@@ -26,6 +26,7 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
+          <a href={STARS_PORTAL_URL} className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-slate-200 hover:bg-white/10 hover:text-white">STARS Portal</a>
           <Link href="/donate" className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-gold-300 hover:bg-white/10">
             Donate
           </Link>

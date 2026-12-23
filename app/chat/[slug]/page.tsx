@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ChatClient from "@/components/ChatClient";
 import { getAgent } from "@/lib/agents";
-import { HAS_CLERK } from "@/lib/site";
+import { HOSTED_CHAT_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Chat", robots: { index: false } };
 
@@ -12,13 +12,13 @@ export default async function ChatPage({ params }: { params: Promise<{ slug: str
   const agent = getAgent(slug);
   if (!agent) notFound();
 
-  if (!HAS_CLERK) {
+  if (!HOSTED_CHAT_ENABLED) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
         <h1 className="text-3xl font-bold">Chat with {agent.name}</h1>
         <div className="card mt-6 p-6">
-          <p className="font-semibold text-gold-300">Sign-in is not configured on this deployment.</p>
-          <p className="mt-2 text-slate-300">Hosted chat needs accounts. You can still copy this agent&apos;s prompt and use it in Claude, ChatGPT, or Gemini.</p>
+          <p className="font-semibold text-gold-300">Hosted chat is not available in the public catalog.</p>
+          <p className="mt-2 text-slate-300">You can copy this agent&apos;s prompt and use it with a compatible AI tool.</p>
           <div className="mt-4 flex gap-3">
             <Link href={`/agents/${agent.slug}`} className="btn-gold">Back to the agent and setup guides</Link>
           </div>

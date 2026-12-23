@@ -6,7 +6,7 @@ export default function AuthButtons() {
     <>
       <Show when="signed-out">
         <SignInButton mode="redirect">
-          <button className="btn-ghost !py-1.5 text-sm">Sign in</button>
+          <button className="btn-ghost !py-1.5 text-sm">Sign in with STARS</button>
         </SignInButton>
       </Show>
       <Show when="signed-in">
