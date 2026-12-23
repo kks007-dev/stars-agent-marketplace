@@ -23,7 +23,7 @@ export default function Home() {
               AI tutors for every learner, <span className="text-gold-400">free to copy and use.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-200">
-              A growing library of carefully written education agents for students, teachers, and parents. Copy a prompt into Claude, ChatGPT, or Gemini in one click, or chat with it here.
+              A growing library of carefully written education agents for students, teachers, and parents. Copy a prompt into Claude, ChatGPT, or Gemini. No account is required to browse or copy.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/agents" className="btn-gold">Browse {agents.length} agents</Link>
@@ -41,7 +41,7 @@ export default function Home() {
           <h2 id="new" className="text-2xl font-bold">Recently added</h2>
           <Link href="/agents" className="text-sm text-gold-300 underline">See all</Link>
         </div>
-        <p className="mt-1 text-sm text-slate-400">A fresh agent is added by our daily routine. Newest first.</p>
+        <p className="mt-1 text-sm text-slate-400">Browse the most recent additions to the catalog.</p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-3">{newest.map((a) => <li key={a.slug}><AgentCard agent={a} /></li>)}</ul>
       </section>
 
@@ -57,7 +57,7 @@ export default function Home() {
             ["Find an agent", "Filter by age, audience, subject, and level."],
             ["Copy the prompt", "One click. Read it first, it is plain text and it is yours."],
             ["Set it up", "Step-by-step guides for Claude Projects, ChatGPT GPTs, Gemini Gems, or any API."],
-            ["Or chat here", "Create a free account and use the agent in your browser."],
+            ["Try a starter", "Use an example question. Review the result, and keep private details out of the chat."],
           ].map(([t, d], i) => (
             <li key={t} className="card p-5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-400 font-bold text-black">{i + 1}</span>
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="card flex flex-col items-start gap-4 p-8 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-bold">Built by STARS, kept free by people like you</h2>
-            <p className="mt-1 text-slate-300">Donations pay for hosted chat and keep every agent free. You can also contribute an agent.</p>
+            <p className="mt-1 text-slate-300">Donations support STARS education programs. You can also propose a new prompt for review.</p>
           </div>
           <div className="flex gap-3">
             <Link href="/donate" className="btn-gold">Donate</Link>

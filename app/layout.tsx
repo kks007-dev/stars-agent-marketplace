@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "STARS Agent Marketplace", template: "%s | STARS Agent Marketplace" },
   description:
-    "A free marketplace of specialized AI education agents: copy a prompt, set it up in Claude, ChatGPT, or Gemini, or chat with it here.",
+    "A free marketplace of specialized AI education agents: copy a prompt, set it up in Claude, ChatGPT, or Gemini.",
   openGraph: { title: "STARS Agent Marketplace", description: "Free, open AI education agents for students, teachers, and parents.", type: "website" },
   icons: { icon: "/logo.png" },
 };

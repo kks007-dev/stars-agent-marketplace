@@ -40,12 +40,12 @@ Copy `.env.example` to `.env.local`. All are optional.
 | `NEXT_PUBLIC_REPO_URL` | "Source on GitHub" links | Hidden when unset |
 | `CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_SEC` | Hosted chat | Default 20 messages per 600 s per user |
 
-## Clerk setup
+## Clerk setup (isolated local development only)
 
 1. Create an application at [dashboard.clerk.com](https://dashboard.clerk.com); enable the sign-in methods you want (email, Google...).
 2. Copy the publishable and secret keys into `.env.local` (and into Vercel project settings).
 3. Under the Clerk dashboard's paths settings, use `/sign-in` and `/sign-up` (the app already passes these URLs to `ClerkProvider`).
-4. Add your production domain in Clerk.
+4. Keep that test instance separate from production and do not add hosted domains for this catalog release.
 
 How it is wired (adapted from `stars-portal-v3`, updated for Clerk v7 and Next 16):
 - `app/layout.tsx` mounts `<ClerkProvider>` only when both keys exist.
@@ -93,8 +93,8 @@ proxy.ts                Clerk route protection (Next 16 "proxy")
 ## Deploy to Vercel
 
 1. Push to GitHub and import the repo in Vercel (framework preset: Next.js; no special build settings).
-2. Add env vars from the table above (at minimum Clerk + `ANTHROPIC_API_KEY` for chat, and `NEXT_PUBLIC_SITE_URL`).
-3. Deploy. Add the Vercel domain to Clerk. Point a custom domain (e.g. `agents.starsportal.org`) if desired.
+2. Set `NEXT_PUBLIC_SITE_URL` to the confirmed HTTPS catalog origin. Do not add Clerk or model-provider keys.
+3. Verify HTTPS/domain ownership and check a production-mode build before publishing the public catalog.
 
 ## Adding agents and the daily routine
 
@@ -105,3 +105,19 @@ Automation: [docs/DAILY_ROUTINE.md](docs/DAILY_ROUTINE.md) is a self-contained r
 ## License
 
 MIT. See [LICENSE](LICENSE). Agents are contributed under the same license.
+
+## Safe public release
+
+The production-mode build is a public prompt-text catalog. It does not use browser or server Clerk sessions, run prompts or tools, accept chat messages, or require an account. An approved browser preview is sufficient to review catalog copy; no private credentials belong in that environment. To verify the release, start a local production build and run:
+
+```
+node scripts/catalog-smoke.mjs http://127.0.0.1:3000
+```
+
+If accounts are considered later, first verify the Portal's production Clerk instance and HTTPS account origins. For verified sibling subdomains of the same production root, explicitly restrict the Frontend API to approved subdomains and configure exact HTTPS authorizedParties for server-side token origin verification. An unrelated preview or custom domain is not an authorized party; a different registrable domain needs the separate Clerk satellite setup, not relaxed cookie or redirect rules. Use a separate Clerk test app for a protected preview and only synthetic accounts. Test existing-account sign-in and sign-out across both apps before exposing any production account controls.
+
+- https://clerk.com/docs/guides/development/deployment/production
+- https://clerk.com/docs/guides/dashboard/dns-domains/subdomain-allowlist
+- https://clerk.com/docs/guides/dashboard/dns-domains/satellite-domains
+
+Hosted chat is disabled in production regardless of environment settings. Local sandbox experiments may explicitly opt in, using synthetic inputs only. Any future hosting needs a separately approved age/consent and retention policy, sandboxed tool execution, prompt reviews, and durable usage and spend limits.

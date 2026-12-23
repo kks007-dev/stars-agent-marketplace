@@ -1,6 +1,6 @@
 import { getAgent } from "@/lib/agents";
 import { check } from "@/lib/ratelimit";
-import { HAS_CLERK } from "@/lib/site";
+import { HOSTED_CHAT_ENABLED } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ function json(body: unknown, status: number, headers?: Record<string, string>) {
 
 export async function POST(req: Request) {
   // 1. Auth. Without Clerk keys chat is disabled (never anonymous).
-  if (!HAS_CLERK) return json({ error: "Sign-in is not configured on this deployment, so hosted chat is unavailable." }, 503);
+  if (!HOSTED_CHAT_ENABLED) return json({ error: "Hosted chat is unavailable. Browse the catalog to copy a prompt." }, 503, { "cache-control": "no-store" });
   const { auth } = await import("@clerk/nextjs/server");
   const { userId } = await auth();
   if (!userId) return json({ error: "Please sign in to chat." }, 401);
