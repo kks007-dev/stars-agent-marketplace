@@ -32,7 +32,9 @@ Copy `.env.example` to `.env.local`. All are optional.
 
 | Variable | Needed for | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Accounts + hosted chat | Both must be set, or auth is fully disabled |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Accounts | Both must be set, or auth is fully disabled. In production they do nothing without `STARS_SHARED_LOGIN` |
+| `STARS_SHARED_LOGIN` | Shared STARS login in production | `true` turns it on; also needs live Clerk keys and an HTTPS `NEXT_PUBLIC_SITE_URL` |
+| `NEXT_PUBLIC_ORBIT_URL` | Orbit link in the header | Hidden when unset |
 | `ANTHROPIC_API_KEY` | Hosted chat | Server-side only |
 | `ANTHROPIC_MODEL` | Hosted chat | Default `claude-haiku-4-5-20251001` |
 | `NEXT_PUBLIC_SITE_URL` | Sitemap, canonical URLs, API links | Default `http://localhost:3000` |
@@ -40,10 +42,21 @@ Copy `.env.example` to `.env.local`. All are optional.
 | `NEXT_PUBLIC_REPO_URL` | "Source on GitHub" links | Hidden when unset |
 | `CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_SEC` | Hosted chat | Default 20 messages per 600 s per user |
 
+## Shared STARS login
+
+One STARS account can work on the Portal, Orbit and this site. It is off by default, and the catalog never requires an account.
+
+1. Move the Portal to a Clerk **production** instance on `starsportal.org`. Test keys can't share sign-in between sites, and this site ignores them in production.
+2. Host this site on a subdomain of `starsportal.org` and add it to that instance's subdomain allowlist.
+3. Set the Portal's live Clerk keys, the exact HTTPS `NEXT_PUBLIC_SITE_URL`, and `STARS_SHARED_LOGIN=true`, then rebuild.
+4. Check it with a test account: sign in on the Portal, open this site and confirm it shows you signed in, then sign out here and confirm the Portal signs you out.
+
+Signing in doesn't turn on hosted chat. That stays off in production.
+
 ## Clerk setup (isolated local development only)
 
 1. Create an application at [dashboard.clerk.com](https://dashboard.clerk.com); enable the sign-in methods you want (email, Google...).
-2. Copy the publishable and secret keys into `.env.local` (and into Vercel project settings).
+2. Copy the publishable and secret keys into `.env.local`.
 3. Under the Clerk dashboard's paths settings, use `/sign-in` and `/sign-up` (the app already passes these URLs to `ClerkProvider`).
 4. Keep that test instance separate from production and do not add hosted domains for this catalog release.
 
@@ -93,7 +106,7 @@ proxy.ts                Clerk route protection (Next 16 "proxy")
 ## Deploy to Vercel
 
 1. Push to GitHub and import the repo in Vercel (framework preset: Next.js; no special build settings).
-2. Set `NEXT_PUBLIC_SITE_URL` to the confirmed HTTPS catalog origin. Do not add Clerk or model-provider keys.
+2. Set `NEXT_PUBLIC_SITE_URL` to the confirmed HTTPS catalog origin. Do not add model-provider keys. Add Clerk keys only for the shared STARS login above.
 3. Verify HTTPS/domain ownership and check a production-mode build before publishing the public catalog.
 
 ## Adding agents and the daily routine
@@ -108,13 +121,15 @@ MIT. See [LICENSE](LICENSE). Agents are contributed under the same license.
 
 ## Safe public release
 
-The production-mode build is a public prompt-text catalog. It does not use browser or server Clerk sessions, run prompts or tools, accept chat messages, or require an account. An approved browser preview is sufficient to review catalog copy; no private credentials belong in that environment. To verify the release, start a local production build and run:
+The production-mode build is a public prompt-text catalog. By default it does not use browser or server Clerk sessions. It never runs prompts or tools, accepts chat messages, or requires an account. An approved browser preview is sufficient to review catalog copy; no private credentials belong in that environment. To verify the release, start a local production build and run:
 
 ```
 node scripts/catalog-smoke.mjs http://127.0.0.1:3000
 ```
 
-If accounts are considered later, first verify the Portal's production Clerk instance and HTTPS account origins. For verified sibling subdomains of the same production root, explicitly restrict the Frontend API to approved subdomains and configure exact HTTPS authorizedParties for server-side token origin verification. An unrelated preview or custom domain is not an authorized party; a different registrable domain needs the separate Clerk satellite setup, not relaxed cookie or redirect rules. Use a separate Clerk test app for a protected preview and only synthetic accounts. Test existing-account sign-in and sign-out across both apps before exposing any production account controls.
+For a build with the shared STARS login, add `--shared-login`.
+
+Before turning on the shared login, first verify the Portal's production Clerk instance and HTTPS account origins. For verified sibling subdomains of the same production root, explicitly restrict the Frontend API to approved subdomains and configure exact HTTPS authorizedParties for server-side token origin verification. An unrelated preview or custom domain is not an authorized party; a different registrable domain needs the separate Clerk satellite setup, not relaxed cookie or redirect rules. Use a separate Clerk test app for a protected preview and only synthetic accounts. Test existing-account sign-in and sign-out across both apps before exposing any production account controls.
 
 - https://clerk.com/docs/guides/development/deployment/production
 - https://clerk.com/docs/guides/dashboard/dns-domains/subdomain-allowlist

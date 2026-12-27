@@ -29,9 +29,12 @@ const chat = await get("/api/chat", { method: "POST", headers: { "content-type":
 assert.equal(chat.status, 503);
 assert.equal(chat.headers.get("cache-control"), "no-store");
 assert.match((await chat.json()).error, /Hosted chat is unavailable/i);
+// Pass --shared-login when the server was built with STARS_SHARED_LOGIN=true.
+const sharedLogin = process.argv.includes("--shared-login");
 for (const route of ["/sign-in", "/sign-up"]) {
   const authPage = await get(route);
   assert.equal(authPage.status, 200);
-  assert.match(await authPage.text(), /accounts and hosted chat are switched off/i);
+  const switchedOff = /accounts and hosted chat are switched off/i.test(await authPage.text());
+  assert.equal(switchedOff, !sharedLogin);
 }
-console.log("Catalog, detail, downloads, disabled accounts, and fail-closed hosted chat passed (" + data.count + " entries).");
+console.log("Catalog, detail, downloads, " + (sharedLogin ? "shared login" : "disabled accounts") + ", and fail-closed hosted chat passed (" + data.count + " entries).");
